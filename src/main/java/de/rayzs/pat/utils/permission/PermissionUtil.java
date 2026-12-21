@@ -1,6 +1,7 @@
 package de.rayzs.pat.utils.permission;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 import de.rayzs.pat.api.storage.Storage;
 import de.rayzs.pat.utils.Reflection;
@@ -11,7 +12,7 @@ import de.rayzs.pat.utils.hooks.LuckPermsHook;
 
 public class PermissionUtil {
 
-    private static final HashMap<UUID, PermissionMap> MAP = new HashMap<>();
+    private static final Map<UUID, PermissionMap> MAP = new ConcurrentHashMap<>();
 
     public static void resetPermissions() {
         MAP.forEach((key, value) -> value.clear());
@@ -85,10 +86,14 @@ public class PermissionUtil {
     }
 
     public static void resetPermissions(UUID uuid) {
-        if (!MAP.containsKey(uuid))
-            return;
+        final PermissionMap permissionMap = MAP.get(uuid);
 
-        MAP.get(uuid).clear();
+        if (permissionMap != null)
+            permissionMap.clear();
+    }
+
+    public static void removePermissions(UUID uuid) {
+        MAP.remove(uuid);
     }
 
     public static void setPermission(UUID uuid, String permission, boolean permitted) {
@@ -122,7 +127,6 @@ public class PermissionUtil {
     public static boolean hasPermission(final Object targetObj, final String permission, final boolean isOperator) {
         if (isOperator) return true;
 
-
         PermissionMap permissionMap;
         CommandSender sender = null;
         UUID uuid = null;
@@ -137,14 +141,12 @@ public class PermissionUtil {
         // No permission plugin found!
         if (Storage.getPermissionPlugin() == PermissionPlugin.NONE) {
 
-            if (sender == null) {
-                try {
-                    throw new Exception("Unknown sender!");
-                } catch (Exception exception) {
-                    exception.printStackTrace();
-                }
+            if (sender == null && uuid != null) {
+                sender = CommandSender.from(uuid);
+            }
 
-                return true;
+            if (sender == null) {
+                return false;
             }
 
             if (sender.isConsole()) {

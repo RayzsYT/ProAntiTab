@@ -73,7 +73,7 @@ public class BungeePlayerConnectionListener implements Listener {
         PATEventHandler.callServerPlayersChangeEvents(sender, ServerPlayersChangeEvent.Type.LEFT);
         SubArgument.get().updateCachedPlayerNames();
 
-        PermissionUtil.resetPermissions(player.getUniqueId());
+        PermissionUtil.removePermissions(player.getUniqueId());
         BungeePacketAnalyzer.uninject(player);
 
         if (Storage.ConfigSections.Settings.CUSTOM_BRAND.REPEAT_DELAY != -1) {
