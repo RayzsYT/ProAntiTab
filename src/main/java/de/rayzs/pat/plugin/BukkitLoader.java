@@ -202,8 +202,10 @@ public class BukkitLoader extends JavaPlugin implements PluginLoader {
         BukkitCommand command = new BukkitCommand();
         for (String commandName : commands) {
             PluginCommand pluginCommand = getCommand(commandName);
-            pluginCommand.setExecutor(command);
-            pluginCommand.setTabCompleter(command);
+            if (pluginCommand != null) {
+                pluginCommand.setExecutor(command);
+                pluginCommand.setTabCompleter(command);
+            }
         }
     }
 
@@ -459,9 +461,7 @@ public class BukkitLoader extends JavaPlugin implements PluginLoader {
                     return name;
                 }).toList());
 
-        commandsMap.entrySet().forEach(entry -> {
-            final String key = entry.getKey();
-            final Command command = entry.getValue();
+        commandsMap.forEach((key, command) -> {
 
             tmpCommands.add(key);
 
@@ -477,10 +477,12 @@ public class BukkitLoader extends JavaPlugin implements PluginLoader {
         }).toList();
 
         final List<String> tmpDisallowedCommands = tmpCommands.stream().filter(command ->
-                !allowedCommands.contains(command)
+                !tmpAllowedCommands.contains(command)
         ).toList();
 
         lastCommandsLoad = System.currentTimeMillis();
+
+        allCommands = new ArrayList<>(tmpCommands);
 
         registeredCommands = tmpCommands;
         allowedCommands = tmpAllowedCommands;
