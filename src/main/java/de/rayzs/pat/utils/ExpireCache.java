@@ -39,7 +39,7 @@ public class ExpireCache<T, K> {
     }
 
     public void clear() {
-        cache.cleanUp();
+        cache.invalidateAll();
     }
 
     public void putIgnoreIfContains(T t, K k) {

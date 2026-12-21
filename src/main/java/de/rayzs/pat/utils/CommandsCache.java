@@ -20,14 +20,14 @@ public class CommandsCache {
      *
      */
 
-    private List<String> filteredCommands = null, allCommands = null;
+    private volatile List<String> filteredCommands = null, allCommands = null;
     private boolean change = false;
 
     public void handleCommands(List<String> commands) {
-        if (change || !isOutdated(commands)) 
+        if (change || !isOutdated(commands))
             return;
 
-        LinkedList<String> tmpFilteredCommands = new LinkedList<>();
+        final ArrayList<String> tmpFilteredCommands = new ArrayList<>();
         allCommands = new ArrayList<>(commands);
 
         for (String command : allCommands) {
@@ -36,16 +36,10 @@ public class CommandsCache {
             Storage.Blacklist.BlockType type = Storage.Blacklist.BlockTypeFetcher.getType(command);
             if (type != Storage.Blacklist.BlockType.BOTH && type != Storage.Blacklist.BlockType.TAB)
                 continue;
-            
-            if (isFilterListAvailable()) {
-                if (filteredCommands.contains(command)) 
-                    continue;
 
-                if (!Storage.Blacklist.isBlockedTab(command)) {
-                    filteredCommands.add(command);
-                }
+            if (!Storage.Blacklist.isBlockedTab(command)) {
+                tmpFilteredCommands.add(command);
             }
-
         }
 
         filteredCommands = tmpFilteredCommands;
@@ -56,28 +50,19 @@ public class CommandsCache {
         if (!isOutdated(commands))
             return;
 
-        LinkedList<String> tmpFilteredCommands = new LinkedList<>();
-        List<String> tmpAllCommands = new ArrayList<>(commands);
+        final ArrayList<String> tmpFilteredCommands = new ArrayList<>();
+        final List<String> tmpAllCommands = new ArrayList<>(commands);
         allCommands = tmpAllCommands;
 
-        final int length = allCommands.size();
-        for (int i = 0; i < length; i++) {
-            if (i >= tmpAllCommands.size())
-                break;
-
-            String command = StringUtils.getFirstArg(tmpAllCommands.get(i));
+        for (String rawCommand : tmpAllCommands) {
+            final String command = StringUtils.getFirstArg(rawCommand);
             Storage.Blacklist.BlockType type = Storage.Blacklist.BlockTypeFetcher.getType(command);
 
             if (type != Storage.Blacklist.BlockType.BOTH && type != Storage.Blacklist.BlockType.TAB)
                 continue;
 
-            if (isFilterListAvailable()) {
-                if (filteredCommands.contains(command))
-                    continue;
-
-                if (!Storage.Blacklist.isBlockedTab(command, server))
-                    tmpFilteredCommands.add(command);
-            }
+            if (!Storage.Blacklist.isBlockedTab(command, server))
+                tmpFilteredCommands.add(command);
         }
 
         filteredCommands = tmpFilteredCommands;
@@ -125,19 +110,19 @@ public class CommandsCache {
 
         if (!PermissionUtil.hasBypassPermission(sender, isOperator)) {
             boolean hasNamespaceBypass = Storage.ConfigSections.Settings.BLOCK_NAMESPACE_COMMANDS.doesBypass(sender, isOperator);
+            final boolean allowGroupOverruling = Storage.ConfigSections.Settings.ALLOW_GROUP_OVERRULING.ENABLED;
 
             playerCommands.removeIf(command -> {
                 if (!hasNamespaceBypass && Storage.ConfigSections.Settings.BLOCK_NAMESPACE_COMMANDS.isCommand(command)) {
                     return true;
                 }
 
-                if (localFilteredCommands.contains(command)) {
+                if (!allowGroupOverruling && localFilteredCommands.contains(command)) {
                     return false;
                 }
 
                 return !Storage.Blacklist.canPlayerAccessTab(sender, groups, command, serverName, isOperator);
             });
-
         }
 
         final HashSet<String> serverCommands = Storage.Blacklist.Collector.collectAllServerCommands(serverName);

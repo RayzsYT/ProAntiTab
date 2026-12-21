@@ -2,11 +2,12 @@ package de.rayzs.pat.utils.permission;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class PermissionMap {
 
-    private final UUID uuid;
-    private final HashMap<String, Boolean> permissionMap = new HashMap<>();
+    private final UUID uuid;;
+    private final Map<String, Boolean> permissionMap = new ConcurrentHashMap<>();
 
     public PermissionMap(UUID uuid) {
         this.uuid = uuid;
