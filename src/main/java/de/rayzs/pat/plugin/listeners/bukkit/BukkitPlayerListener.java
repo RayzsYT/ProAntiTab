@@ -100,7 +100,7 @@ public class BukkitPlayerListener implements Listener {
         SubArgument.get().updateCachedPlayerNames();
 
         BukkitPacketAnalyzer.uninject(player.getUniqueId());
-        PermissionUtil.resetPermissions(player.getUniqueId());
+        PermissionUtil.removePermissions(player.getUniqueId());
     }
 
     @EventHandler (priority = EventPriority.LOWEST)

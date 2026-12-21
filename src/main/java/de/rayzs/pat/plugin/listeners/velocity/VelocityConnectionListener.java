@@ -114,7 +114,7 @@ public class VelocityConnectionListener {
         PATEventHandler.callServerPlayersChangeEvents(sender, ServerPlayersChangeEvent.Type.LEFT);
         SubArgument.get().updateCachedPlayerNames();
 
-        PermissionUtil.resetPermissions(player.getUniqueId());
+        PermissionUtil.removePermissions(player.getUniqueId());
         VelocityPacketAnalyzer.uninject(player);
     }
 }
